@@ -2,7 +2,7 @@
 
 Aplikasi manajemen inventori produk dengan **Angular** sebagai frontend, **ASP.NET Core Web API** sebagai backend, **SQLite** sebagai database, dan **JWT** untuk authentication dan authorization.
 
-Dibuat untuk **Tugas 5 - Presentasi Milestone Integrasi Full-Stack**, mata kuliah Pemrograman .NET (IF133), Informatika, Institut Teknologi Tangerang Selatan, Semester Gasal 2026/2027.
+Dibuat untuk **Tugas 4 - Perancangan dan Pengembangan Proyek Full-Stack Kelompok**, mata kuliah Pemrograman .NET (IF133), Informatika, Institut Teknologi Tangerang Selatan, Semester Gasal 2026/2027. Repository ini melanjutkan repository milestone [Tugas 5](https://github.com/NurRizqiTegar/IF133-Milestone-FullStack), dengan riwayat commit awal yang sama.
 
 ![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular&logoColor=white)
@@ -299,6 +299,73 @@ Token JWT saat ini disimpan di `localStorage`, sehingga bisa dibaca oleh skrip b
 | [Defect report](docs/DEFECT_REPORT.md) | Defect yang ditemukan, root cause, dan perbaikan |
 | [Contribution log](docs/CONTRIBUTION_LOG.md) | Kontribusi per anggota dan Git workflow |
 | [Bukti pengujian](docs/screenshots/) | Screenshot API, UI, build, dan smoke test |
+
+## 13. Build, Publish, dan Deployment
+
+### Backend
+
+```bash
+cd api
+dotnet publish -c Release -o ../publish/api
+```
+
+Jalankan hasil publish dengan konfigurasi **hanya lewat environment variable** (tidak ada secret di berkas):
+
+```bash
+export ASPNETCORE_ENVIRONMENT=Production
+export ASPNETCORE_URLS=http://localhost:5290
+export Jwt__Key="<key acak, minimal 32 karakter>"
+export Seed__AdminPassword="<password admin, minimal 8 karakter>"
+export Seed__UserPassword="<password user, minimal 8 karakter>"
+export ConnectionStrings__DefaultConnection="Data Source=/var/data/inventory.db"
+export Cors__AllowedOrigins__0="https://alamat-frontend-anda"
+dotnet publish/api/UTS_IF133_1003240021.dll
+```
+
+- Migration diterapkan otomatis saat start; start pertama dapat memakan waktu sekitar 16 detik.
+- Swagger nonaktif pada environment Production.
+- Origin CORS harus sama dengan alamat frontend yang dipakai.
+
+### Frontend
+
+```bash
+cd client
+# sesuaikan apiBaseUrl di src/environments/environment.production.ts
+npx ng build
+```
+
+Hasil build ada di `client/dist/client/browser`. Sajikan dengan web server statis apa pun. Karena aplikasi memakai routing sisi klien, server harus mengarahkan semua path yang tidak ditemukan ke `index.html` (misalnya `try_files $uri /index.html;` pada Nginx).
+
+### Bukti
+
+Hasil publish dan smoke test ada di `docs/screenshots/` (T5_20 sampai T5_23).
+
+### Catatan deployment
+
+Deployment ke cloud atau VPS mengikuti arahan dosen. Project sudah deploy-ready: konfigurasi terpisah dari source code, secret lewat environment variable, dan backend serta frontend dapat dibangun ulang dari repository.
+
+## 14. Use Case dan Hak Akses
+
+**Use case utama**
+
+1. **Melihat daftar dan detail produk** (semua pengunjung)
+2. **Login** dan mendapatkan token
+3. **Menambah dan mengubah produk** (pengguna yang login)
+4. **Menghapus produk** (hanya Admin)
+5. **Menangani kegagalan:** input tidak valid, kode duplikat, akses tanpa hak, backend tidak tersedia
+
+**Matriks hak akses**
+
+| Fitur | Guest | User | Admin |
+|---|---|---|---|
+| Login | Boleh | - | - |
+| Lihat daftar dan detail produk | Boleh | Boleh | Boleh |
+| Tambah produk | Tidak | Boleh | Boleh |
+| Ubah produk | Tidak | Boleh | Boleh |
+| Hapus produk | Tidak | Tidak | Boleh |
+| Kelola pengguna | Tidak | Tidak | Belum tersedia (rencana) |
+
+Aturan di atas ditegakkan di backend; penyembunyian tombol di UI hanya untuk kenyamanan.
 
 ## Catatan Keamanan Repository
 
