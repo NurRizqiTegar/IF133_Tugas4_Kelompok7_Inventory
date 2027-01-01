@@ -291,6 +291,15 @@ Tombol **Hapus** hanya ditampilkan untuk pengguna dengan role Admin, dan penghap
 
 Token JWT saat ini disimpan di `localStorage`, sehingga bisa dibaca oleh skrip berbahaya bila terjadi celah XSS. Rencananya, sebelum UAS penyimpanan token dievaluasi ulang dengan cookie `HttpOnly` beserta refresh token. Risiko pendukungnya: belum ada pengujian otomatis, sehingga perubahan pada satu bagian (misalnya validasi di frontend yang harus selaras dengan DTO backend) baru ketahuan salah lewat uji manual.
 
+## 12. Dokumentasi Pengembangan (Tugas 4)
+
+| Dokumen | Isi |
+|---|---|
+| [Test matrix](docs/TEST_MATRIX.md) | 12 skenario pengujian wajib beserta bukti |
+| [Defect report](docs/DEFECT_REPORT.md) | Defect yang ditemukan, root cause, dan perbaikan |
+| [Contribution log](docs/CONTRIBUTION_LOG.md) | Kontribusi per anggota dan Git workflow |
+| [Bukti pengujian](docs/screenshots/) | Screenshot API, UI, build, dan smoke test |
+
 ## Catatan Keamanan Repository
 
 - Key JWT **tidak** disimpan di repository; gunakan `dotnet user-secrets` atau environment variable.
